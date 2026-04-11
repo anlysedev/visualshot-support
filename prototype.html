@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Flow View - Calendar Event Labels Prototype</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', sans-serif;
+            background: #000;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .phone-frame {
+            width: 393px;
+            max-width: 100vw;
+            background: #f2f2f7;
+            min-height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Header */
+        .header {
+            padding: 16px 20px 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .header-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #1c1c1e;
+            letter-spacing: -0.3px;
+        }
+
+        .header-right {
+            font-size: 15px;
+            color: #8e8e93;
+        }
+
+        /* Stats row */
+        .stats-row {
+            padding: 4px 20px 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .progress-bar-container {
+            flex: 1;
+            margin-right: 12px;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: #e5e5ea;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 3%;
+            background: #34c759;
+            border-radius: 3px;
+        }
+
+        .stats-text {
+            font-size: 13px;
+            color: #8e8e93;
+            white-space: nowrap;
+        }
+
+        .sessions-text {
+            padding: 2px 20px 12px;
+            font-size: 13px;
+            color: #8e8e93;
+        }
+
+        /* Timeline container */
+        .timeline-container {
+            position: relative;
+            padding: 0 20px;
+            flex: 1;
+        }
+
+        .timeline-row {
+            position: relative;
+            height: 120px;
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .time-label {
+            font-size: 12px;
+            color: #8e8e93;
+            width: 40px;
+            flex-shrink: 0;
+            padding-top: 0;
+            line-height: 1;
+        }
+
+        .timeline-content {
+            flex: 1;
+            position: relative;
+            height: 100%;
+            border-top: 1px solid #d1d1d6;
+        }
+
+        /* The green "now" line area */
+        .now-line-area {
+            position: absolute;
+            left: 160px;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: #34c759;
+            z-index: 5;
+        }
+
+        /* Calendar event stripe + label */
+        .calendar-event {
+            position: absolute;
+            display: flex;
+            align-items: stretch;
+            z-index: 3;
+        }
+
+        .event-stripe {
+            width: 4px;
+            border-radius: 2px;
+            flex-shrink: 0;
+        }
+
+        .event-label-area {
+            width: 32px;
+            border-radius: 0 6px 6px 0;
+            padding: 4px 4px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            overflow: hidden;
+            min-height: 0;
+        }
+
+        .event-label-area .event-name {
+            font-size: 9px;
+            font-weight: 600;
+            color: #1c1c1e;
+            line-height: 1.2;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .event-label-area .event-time {
+            font-size: 7px;
+            color: #636366;
+            line-height: 1.2;
+            margin-top: 1px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Session bubble */
+        .session-bubble {
+            position: absolute;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 14px;
+            padding: 4px 10px;
+            z-index: 10;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+        }
+
+        .session-check {
+            width: 18px;
+            height: 18px;
+            background: #34c759;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .session-check svg {
+            width: 10px;
+            height: 10px;
+            fill: white;
+        }
+
+        .session-info {
+            font-size: 12px;
+            color: #1c1c1e;
+        }
+
+        .session-info .session-duration {
+            font-weight: 600;
+        }
+
+        .session-info .session-time {
+            color: #8e8e93;
+            font-size: 11px;
+            margin-left: 2px;
+        }
+
+        /* Tab bar */
+        .tab-bar {
+            position: fixed;
+            bottom: 0;
+            width: 393px;
+            max-width: 100vw;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid #d1d1d6;
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0 28px;
+        }
+
+        .tab-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            font-size: 10px;
+            color: #8e8e93;
+        }
+
+        .tab-item.active {
+            color: #34c759;
+        }
+
+        .tab-icon {
+            width: 24px;
+            height: 24px;
+        }
+
+        /* Legend / comparison */
+        .comparison-container {
+            padding: 30px 20px 120px;
+        }
+
+        .comparison-title {
+            font-size: 17px;
+            font-weight: 600;
+            color: #1c1c1e;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .comparison-row {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .comparison-box {
+            flex: 1;
+            max-width: 170px;
+            text-align: center;
+        }
+
+        .comparison-box .label {
+            font-size: 12px;
+            color: #8e8e93;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .mini-demo {
+            background: #fff;
+            border-radius: 12px;
+            padding: 12px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+        }
+
+        .mini-event {
+            display: flex;
+            align-items: stretch;
+            margin-bottom: 8px;
+            height: 36px;
+        }
+
+        .mini-event:last-child {
+            margin-bottom: 0;
+        }
+
+        .mini-stripe {
+            width: 4px;
+            border-radius: 2px;
+            flex-shrink: 0;
+        }
+
+        .mini-label {
+            width: 32px;
+            border-radius: 0 4px 4px 0;
+            padding: 3px 4px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .mini-label .mini-name {
+            font-size: 8px;
+            font-weight: 600;
+            color: #1c1c1e;
+            line-height: 1.1;
+        }
+
+        .mini-label .mini-time {
+            font-size: 6px;
+            color: #636366;
+            line-height: 1.1;
+            margin-top: 1px;
+        }
+
+        /* Only stripe (old style) */
+        .mini-event-old {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            height: 36px;
+            gap: 6px;
+        }
+
+        .mini-event-old .mini-stripe {
+            width: 4px;
+            border-radius: 2px;
+            height: 100%;
+        }
+
+        .old-label-float {
+            font-size: 8px;
+            color: #8e8e93;
+            background: rgba(255,255,255,0.9);
+            border-radius: 4px;
+            padding: 2px 4px;
+            border: 1px solid #e5e5ea;
+        }
+    </style>
+</head>
+<body>
+    <div class="phone-frame">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-left">
+                <span class="header-title">Flow</span>
+            </div>
+            <div class="header-right">Sat, 11 Apr</div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-row">
+            <div class="progress-bar-container">
+                <div class="progress-bar">
+                    <div class="progress-fill"></div>
+                </div>
+            </div>
+            <span class="stats-text">5 / 180 min</span>
+        </div>
+        <div class="sessions-text">2 Sessions</div>
+
+        <!-- Timeline -->
+        <div class="timeline-container">
+            <!-- 14:00 row -->
+            <div class="timeline-row">
+                <div class="time-label">14:00</div>
+                <div class="timeline-content">
+                    <!-- Green now-line -->
+                    <div class="now-line-area"></div>
+
+                    <!-- Termin: purple, 14:00-14:10 (short event, top of this row) -->
+                    <div class="calendar-event" style="left: 60px; top: 0px; height: 12px;">
+                        <div class="event-stripe" style="background: #af52de;"></div>
+                        <div class="event-label-area" style="background: rgba(175, 82, 222, 0.15);">
+                            <span class="event-name">Termin</span>
+                            <span class="event-time">14:00-14:10</span>
+                        </div>
+                    </div>
+
+                    <!-- Eating: green, 14:00-16:00 (spans 2 full rows = 240px) -->
+                    <div class="calendar-event" style="left: 100px; top: 0px; height: 240px;">
+                        <div class="event-stripe" style="background: #30d158;"></div>
+                        <div class="event-label-area" style="background: rgba(48, 209, 88, 0.15);">
+                            <span class="event-name">Eating</span>
+                            <span class="event-time">14:00-16:00</span>
+                        </div>
+                    </div>
+
+                    <!-- Additional colored lines (like in the screenshot) -->
+                    <div style="position: absolute; left: 130px; top: -10px; width: 3px; height: 260px; background: #007aff; border-radius: 1.5px; z-index: 2; opacity: 0.7;"></div>
+                    <div style="position: absolute; left: 140px; top: -10px; width: 3px; height: 260px; background: #5ac8fa; border-radius: 1.5px; z-index: 2; opacity: 0.7;"></div>
+                </div>
+            </div>
+
+            <!-- 15:00 row -->
+            <div class="timeline-row">
+                <div class="time-label">15:00</div>
+                <div class="timeline-content">
+                    <div class="now-line-area"></div>
+
+                    <!-- Vokabeltest: blue, 15:00-16:00 (spans 1 row = 120px) -->
+                    <div class="calendar-event" style="left: 60px; top: 0px; height: 120px;">
+                        <div class="event-stripe" style="background: #007aff;"></div>
+                        <div class="event-label-area" style="background: rgba(0, 122, 255, 0.15);">
+                            <span class="event-name">Vokabeltest</span>
+                            <span class="event-time">15:00-16:00</span>
+                        </div>
+                    </div>
+
+                    <!-- Session bubble -->
+                    <div class="session-bubble" style="left: 175px; top: 4px;">
+                        <div class="session-check">
+                            <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                        </div>
+                        <div class="session-info">
+                            <span class="session-duration">0 Min</span>
+                            <span style="color: #8e8e93;">·</span>
+                            <span class="session-duration">Coding</span>
+                            <span class="session-time">15:03-15:03</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 16:00 row -->
+            <div class="timeline-row">
+                <div class="time-label">16:00</div>
+                <div class="timeline-content">
+                    <div class="now-line-area"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Comparison section -->
+        <div class="comparison-container">
+            <div class="comparison-title">Vorher vs. Nachher</div>
+            <div class="comparison-row">
+                <div class="comparison-box">
+                    <div class="label">Vorher (nur Striche)</div>
+                    <div class="mini-demo">
+                        <div class="mini-event-old">
+                            <div class="mini-stripe" style="background: #af52de; height: 100%;"></div>
+                            <div class="old-label-float">Termin</div>
+                        </div>
+                        <div class="mini-event-old">
+                            <div class="mini-stripe" style="background: #30d158; height: 100%;"></div>
+                            <div class="old-label-float">Eating</div>
+                        </div>
+                        <div class="mini-event-old">
+                            <div class="mini-stripe" style="background: #007aff; height: 100%;"></div>
+                            <div class="old-label-float">Vokabeltest</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="comparison-box">
+                    <div class="label">Nachher (mit Label)</div>
+                    <div class="mini-demo">
+                        <div class="mini-event">
+                            <div class="mini-stripe" style="background: #af52de;"></div>
+                            <div class="mini-label" style="background: rgba(175, 82, 222, 0.15);">
+                                <span class="mini-name">Termin</span>
+                                <span class="mini-time">14:00-14:10</span>
+                            </div>
+                        </div>
+                        <div class="mini-event">
+                            <div class="mini-stripe" style="background: #30d158;"></div>
+                            <div class="mini-label" style="background: rgba(48, 209, 88, 0.15);">
+                                <span class="mini-name">Eating</span>
+                                <span class="mini-time">14:00-16:00</span>
+                            </div>
+                        </div>
+                        <div class="mini-event">
+                            <div class="mini-stripe" style="background: #007aff;"></div>
+                            <div class="mini-label" style="background: rgba(0, 122, 255, 0.15);">
+                                <span class="mini-name">Vokabeltest</span>
+                                <span class="mini-time">15:00-16:00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab bar -->
+        <div class="tab-bar">
+            <div class="tab-item">
+                <svg class="tab-icon" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3"/></svg>
+                <span>Timer</span>
+            </div>
+            <div class="tab-item active">
+                <svg class="tab-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17h4v-6H3v6zm5 0h4V7H8v10zm5 0h4v-4h-4v4z" opacity="0.5"/><path d="M4 18h2v-4H4v4zm5 0h2V9H9v9zm5 0h2v-2h-2v2z"/></svg>
+                <span>Flow</span>
+            </div>
+            <div class="tab-item">
+                <svg class="tab-icon" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="6" height="7" rx="1" opacity="0.7"/><rect x="14" y="4" width="6" height="5" rx="1" opacity="0.7"/><rect x="4" y="14" width="6" height="6" rx="1" opacity="0.7"/><rect x="14" y="12" width="6" height="8" rx="1" opacity="0.7"/></svg>
+                <span>Statistics</span>
+            </div>
+            <div class="tab-item">
+                <svg class="tab-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.07.62-.07.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+                <span>Settings</span>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
