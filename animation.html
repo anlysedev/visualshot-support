@@ -99,7 +99,8 @@
             0.1,
             200
         );
-        camera.position.set(0, 0, 14);
+        camera.position.set(0, 4.5, 13);
+        camera.lookAt(0, 0, 0);
 
         // ─── Particle galaxy ────────────────────────────────────────────
         const PARTICLE_COUNT = 18000;
@@ -210,17 +211,19 @@
         scene.add(points);
 
         // ─── Central core ───────────────────────────────────────────────
-        const coreGeo = new THREE.IcosahedronGeometry(1.1, 1);
+        const coreGeo = new THREE.IcosahedronGeometry(1.4, 1);
         const coreMat = new THREE.MeshBasicMaterial({
-            color: 0xc58bff,
+            color: 0xffffff,
             wireframe: true,
             transparent: true,
-            opacity: 0.55
+            opacity: 0.95,
+            depthTest: false
         });
         const core = new THREE.Mesh(coreGeo, coreMat);
+        core.renderOrder = 10;
         scene.add(core);
 
-        const glowGeo = new THREE.SphereGeometry(0.9, 32, 32);
+        const glowGeo = new THREE.SphereGeometry(1.2, 32, 32);
         const glowMat = new THREE.ShaderMaterial({
             transparent: true,
             depthWrite: false,
@@ -280,9 +283,10 @@
             pulse *= 0.92;
             uniforms.uPulse.value = pulse;
 
-            // Camera parallax
+            // Camera parallax (around a tilted base position)
+            const baseY = 4.5;
             camera.position.x += (mouseTarget.x * 2.5 - camera.position.x) * 0.03;
-            camera.position.y += (mouseTarget.y * 1.5 - camera.position.y) * 0.03;
+            camera.position.y += (baseY + mouseTarget.y * 1.5 - camera.position.y) * 0.03;
             camera.lookAt(0, 0, 0);
 
             // Core motion
