@@ -1,7 +1,7 @@
-import { AbsoluteFill, useCurrentFrame, useVideoConfig, interpolate } from 'remotion';
+import { AbsoluteFill, useCurrentFrame, useVideoConfig, interpolate, spring } from 'remotion';
 import { brandSpring } from '../easing';
+import { PhoneFrame } from './PhoneFrame';
 import { brand, features } from '../../../lib/content';
-import { BarChart3D } from '../three/BarChart3D';
 
 const F = features[1];
 
@@ -9,16 +9,23 @@ export const S04_FeatureInsight: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  const labelOpacity = interpolate(frame, [10, 40], [0, 1], { extrapolateRight: 'clamp' });
-  const labelY = interpolate(frame, [10, 40], [40, 0], { extrapolateRight: 'clamp' });
-  const chartOpacity = interpolate(frame, [20, 50], [0, 1], { extrapolateRight: 'clamp' });
-  const outroOpacity = interpolate(frame, [120, 150], [1, 0], {
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
-  });
+  const phoneIn = brandSpring(frame, fps, 0);
+  const phoneY = interpolate(phoneIn, [0, 1], [200, 0]);
+  const phoneOpacity = interpolate(phoneIn, [0, 1], [0, 1]);
+
+  const labelOpacity = interpolate(frame, [20, 50], [0, 1], { extrapolateRight: 'clamp' });
+  const labelY = interpolate(frame, [20, 50], [40, 0], { extrapolateRight: 'clamp' });
+  const outroOpacity = interpolate(frame, [120, 150], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
 
   return (
-    <AbsoluteFill style={{ backgroundColor: brand.colors.paper, opacity: outroOpacity }}>
+    <AbsoluteFill
+      style={{
+        backgroundColor: brand.colors.paper,
+        alignItems: 'center',
+        justifyContent: 'center',
+        opacity: outroOpacity,
+      }}
+    >
       <div
         style={{
           position: 'absolute',
@@ -37,41 +44,68 @@ export const S04_FeatureInsight: React.FC = () => {
         </h2>
       </div>
 
-      <div style={{ position: 'absolute', inset: '500px 0 200px 0', opacity: chartOpacity }}>
-        <BarChart3D />
-      </div>
-
-      <div
-        style={{
-          position: 'absolute',
-          bottom: 200,
-          width: '100%',
-          textAlign: 'center',
-          opacity: interpolate(frame, [60, 90], [0, 1], { extrapolateRight: 'clamp' }),
-        }}
-      >
-        <p style={{ fontSize: 30, color: brand.colors.inkSoft, marginBottom: 24 }}>
-          {F.screenSubtitle}
-        </p>
-        <div style={{ display: 'inline-flex', gap: 18 }}>
-          {F.summary.map((s) => (
-            <div
-              key={s.label}
-              style={{
-                background: brand.colors.card,
-                borderRadius: 22,
-                padding: '18px 28px',
-                boxShadow: '0 10px 30px -18px rgba(15,23,42,0.18)',
-              }}
-            >
-              <div style={{ fontSize: 18, color: brand.colors.inkSoft }}>{s.label}</div>
-              <div style={{ fontSize: 36, fontWeight: 700, color: brand.colors.ink, marginTop: 4 }}>
-                {s.value}
-              </div>
-            </div>
-          ))}
-        </div>
+      <div style={{ transform: `translateY(${phoneY + 90}px)`, opacity: phoneOpacity }}>
+        <PhoneFrame>
+          <div style={{ padding: '0 36px', color: brand.colors.ink }}>
+            <h3 style={{ fontSize: 38, fontWeight: 700 }}>{F.screenTitle}</h3>
+            <p style={{ fontSize: 22, color: brand.colors.inkSoft, marginTop: 4 }}>{F.screenSubtitle}</p>
+            <BarChart frame={frame} fps={fps} />
+            <SummaryCards />
+          </div>
+        </PhoneFrame>
       </div>
     </AbsoluteFill>
   );
 };
+
+const BarChart: React.FC<{ frame: number; fps: number }> = ({ frame, fps }) => {
+  const maxH = 320;
+  return (
+    <div style={{ display: 'flex', gap: 16, alignItems: 'flex-end', marginTop: 50, height: maxH + 50 }}>
+      {F.bars.map((b, i) => {
+        const grow = spring({
+          frame: frame - 15 - i * 5,
+          fps,
+          config: { damping: 14, stiffness: 110, mass: 0.6 },
+        });
+        const h = b * maxH * grow;
+        return (
+          <div key={i} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+            <div
+              style={{
+                width: '100%',
+                height: h,
+                borderRadius: '12px 12px 0 0',
+                background: `linear-gradient(180deg, ${brand.colors.accent1} 0%, ${brand.colors.accent2} 100%)`,
+                boxShadow: `0 -8px 24px -8px ${brand.colors.accent2}66`,
+              }}
+            />
+            <div style={{ marginTop: 12, fontSize: 22, color: brand.colors.inkSoft, fontWeight: 600 }}>
+              {F.days[i]}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
+const SummaryCards: React.FC = () => (
+  <div style={{ display: 'flex', gap: 16, marginTop: 30 }}>
+    {F.summary.map((s) => (
+      <div
+        key={s.label}
+        style={{
+          flex: 1,
+          background: brand.colors.card,
+          borderRadius: 22,
+          padding: '20px 18px',
+          boxShadow: '0 6px 18px -10px rgba(15,23,42,0.15)',
+        }}
+      >
+        <div style={{ fontSize: 18, color: brand.colors.inkSoft }}>{s.label}</div>
+        <div style={{ fontSize: 32, fontWeight: 700, marginTop: 4 }}>{s.value}</div>
+      </div>
+    ))}
+  </div>
+);
