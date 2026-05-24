@@ -1,24 +1,55 @@
 import { AbsoluteFill, useCurrentFrame, useVideoConfig, interpolate } from 'remotion';
 import { brandSpring } from '../easing';
-
-const WORDS = ['Move', 'with', 'intent.'];
+import { brand, hook } from '../../../lib/content';
 
 export const S02_Hook: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
+  // animated gradient angle for the accent word
+  const gradAngle = (frame * 3) % 360;
+
   return (
-    <AbsoluteFill className="bg-paper items-center justify-center">
-      <div style={{ position: 'absolute', top: 380, fontSize: 30, color: '#52525B', letterSpacing: 4, textTransform: 'uppercase' }}>
-        Why Stroved
+    <AbsoluteFill style={{ backgroundColor: brand.colors.paper, alignItems: 'center', justifyContent: 'center' }}>
+      {/* soft noise/gradient backdrop */}
+      <div
+        style={{
+          position: 'absolute',
+          inset: 0,
+          background: `radial-gradient(1100px circle at 20% 90%, ${brand.colors.accent1}14 0%, transparent 60%),
+                       radial-gradient(1100px circle at 80% 10%, ${brand.colors.accent3}14 0%, transparent 60%)`,
+        }}
+      />
+
+      <div
+        style={{
+          position: 'absolute',
+          top: 360,
+          fontSize: 30,
+          color: brand.colors.inkSoft,
+          letterSpacing: 6,
+          textTransform: 'uppercase',
+          opacity: interpolate(frame, [0, 20], [0, 1], { extrapolateRight: 'clamp' }),
+        }}
+      >
+        {hook.eyebrow}
       </div>
 
-      <div style={{ display: 'flex', gap: 36, flexWrap: 'wrap', justifyContent: 'center', maxWidth: 900 }}>
-        {WORDS.map((w, i) => {
-          const p = brandSpring(frame, fps, 8 + i * 10);
+      <div
+        style={{
+          display: 'flex',
+          gap: 36,
+          flexWrap: 'wrap',
+          justifyContent: 'center',
+          maxWidth: 900,
+        }}
+      >
+        {hook.headline.map((w, i) => {
+          const p = brandSpring(frame, fps, 12 + i * 10);
           const opacity = interpolate(p, [0, 1], [0, 1]);
-          const tx = interpolate(p, [0, 1], [80, 0]);
-          const isAccent = i === WORDS.length - 1;
+          // alternate entry direction per word
+          const tx = interpolate(p, [0, 1], [i % 2 === 0 ? -120 : 120, 0]);
+          const isAccent = i === hook.accentIndex;
           return (
             <span
               key={i}
@@ -29,12 +60,12 @@ export const S02_Hook: React.FC = () => {
                 opacity,
                 transform: `translateX(${tx}px)`,
                 background: isAccent
-                  ? 'linear-gradient(135deg,#4F8CFF 0%,#A26BFA 50%,#FF8BD1 100%)'
+                  ? `conic-gradient(from ${gradAngle}deg, ${brand.colors.accent1}, ${brand.colors.accent2}, ${brand.colors.accent3}, ${brand.colors.accent1})`
                   : 'transparent',
                 WebkitBackgroundClip: isAccent ? 'text' : 'initial',
                 backgroundClip: isAccent ? 'text' : 'initial',
-                WebkitTextFillColor: isAccent ? 'transparent' : '#0A0A0A',
-                color: isAccent ? 'transparent' : '#0A0A0A',
+                WebkitTextFillColor: isAccent ? 'transparent' : brand.colors.ink,
+                color: isAccent ? 'transparent' : brand.colors.ink,
               }}
             >
               {w}
@@ -48,12 +79,12 @@ export const S02_Hook: React.FC = () => {
           position: 'absolute',
           bottom: 380,
           fontSize: 40,
-          color: '#52525B',
+          color: brand.colors.inkSoft,
           fontWeight: 500,
-          opacity: interpolate(frame, [60, 100], [0, 1], { extrapolateRight: 'clamp' }),
+          opacity: interpolate(frame, [70, 110], [0, 1], { extrapolateRight: 'clamp' }),
         }}
       >
-        Designed in 9:16. Made for the way you scroll.
+        {hook.sub}
       </div>
     </AbsoluteFill>
   );

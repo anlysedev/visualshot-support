@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "remotion:studio": "remotion studio remotion/Root.tsx",
-    "remotion:render": "remotion render remotion/Root.tsx Stroved public/videos/stroved-30s.mp4 --codec=h264 --crf=18"
+    "remotion:render": "remotion render remotion/Root.tsx Stroved public/videos/stroved-30s.mp4 --codec=h264 --crf=18 --concurrency=4",
+    "remotion:render:fast": "remotion render remotion/Root.tsx Stroved public/videos/stroved-30s.mp4 --codec=h264 --crf=28 --concurrency=4"
   },
   "dependencies": {
     "next": "14.2.18",

@@ -1,4 +1,5 @@
 import React from 'react';
+import { brand } from '../../../lib/content';
 
 type Props = {
   children: React.ReactNode;
@@ -12,7 +13,7 @@ export const PhoneFrame: React.FC<Props> = ({ children, style }) => {
         width: 540,
         height: 1100,
         borderRadius: 70,
-        background: '#0A0A0A',
+        background: brand.colors.ink,
         padding: 14,
         boxShadow:
           '0 60px 120px -40px rgba(15,23,42,0.35), inset 0 0 0 1.5px rgba(255,255,255,0.06)',
@@ -25,11 +26,10 @@ export const PhoneFrame: React.FC<Props> = ({ children, style }) => {
           width: '100%',
           height: '100%',
           borderRadius: 58,
-          background: 'linear-gradient(180deg,#FAFAFA 0%,#F0F1F4 100%)',
+          background: `linear-gradient(180deg, ${brand.colors.paper} 0%, ${brand.colors.soft} 100%)`,
           overflow: 'hidden',
         }}
       >
-        {/* status bar */}
         <div
           style={{
             position: 'absolute',
@@ -41,13 +41,12 @@ export const PhoneFrame: React.FC<Props> = ({ children, style }) => {
             justifyContent: 'space-between',
             fontSize: 20,
             fontWeight: 600,
-            color: '#0A0A0A',
+            color: brand.colors.ink,
           }}
         >
           <span>9:41</span>
           <span style={{ letterSpacing: 4 }}>●●●●</span>
         </div>
-        {/* notch */}
         <div
           style={{
             position: 'absolute',
@@ -57,12 +56,10 @@ export const PhoneFrame: React.FC<Props> = ({ children, style }) => {
             width: 140,
             height: 32,
             borderRadius: 18,
-            background: '#0A0A0A',
+            background: brand.colors.ink,
           }}
         />
-        {/* content */}
         <div style={{ position: 'absolute', inset: 0, paddingTop: 90 }}>{children}</div>
-        {/* home indicator */}
         <div
           style={{
             position: 'absolute',
@@ -72,7 +69,7 @@ export const PhoneFrame: React.FC<Props> = ({ children, style }) => {
             width: 160,
             height: 6,
             borderRadius: 3,
-            background: '#0A0A0A',
+            background: brand.colors.ink,
           }}
         />
       </div>
